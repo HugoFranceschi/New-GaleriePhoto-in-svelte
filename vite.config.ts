@@ -9,5 +9,13 @@ export default defineConfig({
 	test: {
 		environment: 'node',
 		include: ['tests/**/*.test.ts']
+	},
+	server: {
+		host: '0.0.0.0',
+		port: 80,
+		allowedHosts: [
+			'l1rgf0l1wqa.shares.zrok.io',
+			'galerie.shares.zrok.io'
+		]
 	}
 });
