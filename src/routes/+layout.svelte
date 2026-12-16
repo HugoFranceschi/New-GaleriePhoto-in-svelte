@@ -6,7 +6,6 @@
 	let { data, children } = $props();
 </script>
 
-<p>hello</p>
 {#if data.user}
 	<div class="flex min-h-screen flex-col bg-slate-50 text-slate-800 md:flex-row">
 		<Sidebar user={data.user} categories={data.categories} />
