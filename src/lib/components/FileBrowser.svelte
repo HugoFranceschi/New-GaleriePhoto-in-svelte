@@ -3,6 +3,7 @@
 	import type { Category, FileItem, Folder } from '#lib/types.ts';
 	import { fileKind, formatDate, formatSize, isPreviewable } from '#lib/format.ts';
 	import FileIcon from './FileIcon.svelte';
+	import ImageThumb from './ImageThumb.svelte';
 
 	let {
 		folders,
@@ -264,7 +265,16 @@
 						aria-label="Sélectionner {file.name}"
 					/>
 					<div class="flex min-w-0 flex-1 items-center gap-2">
-						<FileIcon kind={fileKind(file.mime_type, file.name)} />
+						{#if fileKind(file.mime_type, file.name) === 'image'}
+							<ImageThumb
+								src="/api/files/{file.id}"
+								alt={file.name}
+								size="sm"
+								class="h-7 w-7 shrink-0 rounded object-cover ring-1 ring-slate-200 dark:ring-slate-700"
+							/>
+						{:else}
+							<FileIcon kind={fileKind(file.mime_type, file.name)} />
+						{/if}
 						<span class="truncate text-sm text-slate-800 dark:text-slate-100">{file.name}</span>
 						{#if isPreviewable(file.mime_type)}
 							<span class="hidden rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-500 dark:text-slate-400 xl:inline">
@@ -458,7 +468,15 @@
 						</div>
 					</div>
 					<button class="mt-2 flex w-full flex-col items-center gap-2" onclick={() => onOpenFile(file)}>
-						<FileIcon kind={fileKind(file.mime_type, file.name)} size="md" />
+						{#if fileKind(file.mime_type, file.name) === 'image'}
+							<ImageThumb
+								src="/api/files/{file.id}"
+								alt={file.name}
+								class="h-24 w-full rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-700"
+							/>
+						{:else}
+							<FileIcon kind={fileKind(file.mime_type, file.name)} size="md" />
+						{/if}
 						<span class="w-full truncate text-center text-sm text-slate-800 dark:text-slate-100">{file.name}</span>
 						<span class="text-[11px] text-slate-400 dark:text-slate-500">{formatSize(file.size)}</span>
 					</button>
