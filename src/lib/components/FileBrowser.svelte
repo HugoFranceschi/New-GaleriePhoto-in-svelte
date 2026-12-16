@@ -278,7 +278,7 @@
 							<FileIcon kind={fileKind(file.mime_type, file.name)} />
 						{/if}
 						<span class="truncate text-sm text-slate-800 dark:text-neutral-100">{file.name}</span>
-						{#if isPreviewable(file.mime_type)}
+						{#if isPreviewable(file.mime_type, file.name)}
 							<span class="hidden rounded bg-slate-100 dark:bg-neutral-900 px-1.5 py-0.5 text-[10px] text-slate-500 dark:text-neutral-400 xl:inline">
 								aperçu
 							</span>

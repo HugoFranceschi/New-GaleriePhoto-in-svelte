@@ -1,12 +1,39 @@
 export type FileKind = 'image' | 'pdf' | 'video' | 'audio' | 'archive' | 'text' | 'other';
 
-export function isPreviewable(mimeType: string): boolean {
-	return mimeType.startsWith('image/') || mimeType === 'application/pdf';
+const IMAGE_MIME_BY_EXT: Record<string, string> = {
+	jpg: 'image/jpeg',
+	jpeg: 'image/jpeg',
+	jfif: 'image/jpeg',
+	jpe: 'image/jpeg',
+	png: 'image/png',
+	gif: 'image/gif',
+	webp: 'image/webp',
+	avif: 'image/avif',
+	bmp: 'image/bmp',
+	svg: 'image/svg+xml',
+	heic: 'image/heic',
+	heif: 'image/heif'
+};
+
+function extensionOf(name: string): string {
+	const dot = name.lastIndexOf('.');
+	return dot >= 0 ? name.slice(dot + 1).toLowerCase() : '';
+}
+
+/** Uses the file extension when the browser sends no usable MIME type. */
+export function resolveMimeType(name: string, mimeType: string): string {
+	const given = (mimeType ?? '').trim();
+	if (given && given !== 'application/octet-stream') return given;
+	return IMAGE_MIME_BY_EXT[extensionOf(name)] ?? (given || 'application/octet-stream');
+}
+
+export function isPreviewable(mimeType: string, name = ''): boolean {
+	return resolveMimeType(name, mimeType).startsWith('image/') || mimeType === 'application/pdf';
 }
 
 export function fileKind(mimeType: string, name: string): FileKind {
-	const ext = name.split('.').pop()?.toLowerCase() ?? '';
-	if (mimeType.startsWith('image/')) return 'image';
+	const ext = extensionOf(name);
+	if (resolveMimeType(name, mimeType).startsWith('image/')) return 'image';
 	if (mimeType === 'application/pdf' || ext === 'pdf') return 'pdf';
 	if (mimeType.startsWith('video/')) return 'video';
 	if (mimeType.startsWith('audio/')) return 'audio';

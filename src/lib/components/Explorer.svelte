@@ -109,7 +109,7 @@
 
 	function openFile(file: FileItem) {
 		const url = `/api/files/${file.id}`;
-		window.open(isPreviewable(file.mime_type) ? url : `${url}?download=1`, '_blank', 'noopener');
+		window.open(isPreviewable(file.mime_type, file.name) ? url : `${url}?download=1`, '_blank', 'noopener');
 	}
 
 	function downloadFile(file: FileItem) {

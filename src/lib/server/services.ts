@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { getDb } from './db';
+import { resolveMimeType } from '../format';
 import { deletePhysicalFiles, saveFile } from './storage';
 import type { BreadcrumbItem, BulkTargets, Category, FileItem, FileRecord, Folder, ShareLink } from '../types';
 
@@ -264,7 +265,7 @@ export async function storeUpload(ownerId: string, input: UploadInput): Promise<
 			name.slice(0, 255),
 			storageName,
 			input.data.byteLength,
-			input.mimeType || 'application/octet-stream',
+			resolveMimeType(name, input.mimeType),
 			folderId,
 			input.categoryId
 		);

@@ -1,5 +1,5 @@
 import { contentDisposition } from './content-disposition';
-import { isPreviewable } from './files';
+import { isPreviewable, resolveMimeType } from './files';
 
 export function binaryResponse(data: Uint8Array, headers: Record<string, string>): Response {
 	return new Response(new Blob([data as BlobPart]), { headers });
@@ -10,9 +10,9 @@ export function fileResponse(
 	data: Uint8Array,
 	forceDownload: boolean
 ): Response {
-	const mode = forceDownload || !isPreviewable(file.mime_type) ? 'attachment' : 'inline';
+	const mode = forceDownload || !isPreviewable(file.mime_type, file.name) ? 'attachment' : 'inline';
 	return binaryResponse(data, {
-		'content-type': file.mime_type,
+		'content-type': resolveMimeType(file.name, file.mime_type),
 		'content-length': String(data.byteLength),
 		'content-disposition': contentDisposition(file.name, mode),
 		'cache-control': 'private, max-age=0, must-revalidate'

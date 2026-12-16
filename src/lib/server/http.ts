@@ -20,6 +20,9 @@ export function errorResponse(error: unknown): Response {
 	if (error instanceof AppError) {
 		return json({ message: error.message }, { status: error.status });
 	}
+	if ((error as { status?: number })?.status === 413) {
+		return json({ message: 'Fichier trop volumineux pour le serveur.' }, { status: 413 });
+	}
 	console.error(error);
 	return json({ message: 'Erreur interne.' }, { status: 500 });
 }
