@@ -115,7 +115,7 @@
 >
 	{#if dragging}
 		<div
-			class="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-400 bg-blue-50/80 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300"
+			class="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-400 bg-blue-50/80 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300"
 		>
 			<Upload class="mb-2 h-8 w-8" />
 			<p class="font-medium">Déposez vos fichiers ou dossiers ici</p>
@@ -124,20 +124,20 @@
 
 	{#if total === 0}
 		<div
-			class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-16 text-center"
+			class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-6 py-16 text-center"
 		>
-			<FolderClosed class="mb-3 h-10 w-10 text-slate-300 dark:text-slate-600" />
-			<p class="text-sm font-medium text-slate-600 dark:text-slate-300">Ce dossier est vide</p>
-			<p class="mt-1 max-w-sm text-sm text-slate-400 dark:text-slate-500">{emptyHint}</p>
+			<FolderClosed class="mb-3 h-10 w-10 text-slate-300 dark:text-neutral-600" />
+			<p class="text-sm font-medium text-slate-600 dark:text-neutral-300">Ce dossier est vide</p>
+			<p class="mt-1 max-w-sm text-sm text-slate-400 dark:text-neutral-500">{emptyHint}</p>
 		</div>
 	{:else if view === 'list'}
-		<div class="overflow-visible rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-			<div class="flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 px-4 py-2.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+		<div class="overflow-visible rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
+			<div class="flex items-center gap-3 border-b border-slate-100 dark:border-neutral-800 px-4 py-2.5 text-xs font-medium text-slate-500 dark:text-neutral-400">
 				<input
 					type="checkbox"
 					checked={allSelected}
 					onchange={(event) => onToggleAll((event.currentTarget as HTMLInputElement).checked)}
-					class="h-4 w-4 rounded border-slate-300 dark:border-slate-700"
+					class="h-4 w-4 rounded border-slate-300 dark:border-neutral-700"
 					aria-label="Tout sélectionner"
 				/>
 				<span class="flex-1">Nom</span>
@@ -150,7 +150,7 @@
 			{#each folders as folder (folder.id)}
 				{@const key = `folder:${folder.id}`}
 				<div
-					class="group flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800"
+					class="group flex items-center gap-3 border-b border-slate-100 dark:border-neutral-800 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-neutral-900"
 					onclick={() => onOpenFolder(folder.id)}
 					onkeydown={(event) => {
 						if (event.key === 'Enter') onOpenFolder(folder.id);
@@ -163,12 +163,12 @@
 						checked={selected.includes(key)}
 						onclick={(event) => event.stopPropagation()}
 						onchange={() => onToggle(key)}
-						class="h-4 w-4 rounded border-slate-300 dark:border-slate-700"
+						class="h-4 w-4 rounded border-slate-300 dark:border-neutral-700"
 						aria-label="Sélectionner {folder.name}"
 					/>
 					<div class="flex min-w-0 flex-1 items-center gap-2">
 						<FolderClosed class="h-5 w-5 shrink-0 text-amber-500" />
-						<span class="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{folder.name}</span>
+						<span class="truncate text-sm font-medium text-slate-800 dark:text-neutral-100">{folder.name}</span>
 					</div>
 					<div class="relative hidden w-36 md:block">
 						<button
@@ -176,7 +176,7 @@
 								event.stopPropagation();
 								picker = picker === key ? null : key;
 							}}
-							class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-800 px-2 py-0.5 text-xs text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800"
+							class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-slate-200 dark:border-neutral-800 px-2 py-0.5 text-xs text-slate-600 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-900"
 						>
 							{#if categoryOf(folder.category_id)}
 								<span
@@ -185,13 +185,13 @@
 								></span>
 								<span class="truncate">{categoryOf(folder.category_id)?.name}</span>
 							{:else}
-								<span class="text-slate-400 dark:text-slate-500">+ Catégorie</span>
+								<span class="text-slate-400 dark:text-neutral-500">+ Catégorie</span>
 							{/if}
 						</button>
 						{#if picker === key}
-							<div class="absolute left-0 top-7 z-30 w-44 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-lg">
+							<div class="absolute left-0 top-7 z-30 w-44 rounded-lg border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-1 shadow-lg">
 								<button
-									class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+									class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-slate-500 dark:text-neutral-400 hover:bg-slate-50 dark:hover:bg-neutral-900"
 									onclick={(event) => {
 										event.stopPropagation();
 										picker = null;
@@ -202,7 +202,7 @@
 								</button>
 								{#each categories as category (category.id)}
 									<button
-										class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+										class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900"
 										onclick={(event) => {
 											event.stopPropagation();
 											picker = null;
@@ -216,15 +216,15 @@
 							</div>
 						{/if}
 					</div>
-					<span class="hidden w-20 text-right text-xs text-slate-400 dark:text-slate-500 sm:block">—</span>
-					<span class="hidden w-28 text-xs text-slate-400 dark:text-slate-500 lg:block">{formatDate(folder.created_at)}</span>
+					<span class="hidden w-20 text-right text-xs text-slate-400 dark:text-neutral-500 sm:block">—</span>
+					<span class="hidden w-28 text-xs text-slate-400 dark:text-neutral-500 lg:block">{formatDate(folder.created_at)}</span>
 					<div class="flex items-center gap-0.5">
 						<button
 							onclick={(event) => {
 								event.stopPropagation();
 								onDownload('folder', folder.id);
 							}}
-							class="rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
+							class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-900 hover:text-slate-700 dark:hover:text-neutral-200"
 							title="Télécharger le dossier (ZIP)"
 							aria-label="Télécharger {folder.name}"
 						>
@@ -235,7 +235,7 @@
 								event.stopPropagation();
 								onShare('folder', folder.id);
 							}}
-							class="rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
+							class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-900 hover:text-slate-700 dark:hover:text-neutral-200"
 							title="Partager"
 							aria-label="Partager {folder.name}"
 						>
@@ -248,7 +248,7 @@
 			{#each files as file (file.id)}
 				{@const key = `file:${file.id}`}
 				<div
-					class="group flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 px-4 py-2.5 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800"
+					class="group flex items-center gap-3 border-b border-slate-100 dark:border-neutral-800 px-4 py-2.5 last:border-0 hover:bg-slate-50 dark:hover:bg-neutral-900"
 					onclick={() => onOpenFile(file)}
 					onkeydown={(event) => {
 						if (event.key === 'Enter') onOpenFile(file);
@@ -261,7 +261,7 @@
 						checked={selected.includes(key)}
 						onclick={(event) => event.stopPropagation()}
 						onchange={() => onToggle(key)}
-						class="h-4 w-4 rounded border-slate-300 dark:border-slate-700"
+						class="h-4 w-4 rounded border-slate-300 dark:border-neutral-700"
 						aria-label="Sélectionner {file.name}"
 					/>
 					<div class="flex min-w-0 flex-1 items-center gap-2">
@@ -270,14 +270,14 @@
 								src="/api/files/{file.id}"
 								alt={file.name}
 								size="sm"
-								class="h-7 w-7 shrink-0 rounded object-cover ring-1 ring-slate-200 dark:ring-slate-700"
+								class="h-7 w-7 shrink-0 rounded object-cover ring-1 ring-slate-200 dark:ring-neutral-800"
 							/>
 						{:else}
 							<FileIcon kind={fileKind(file.mime_type, file.name)} />
 						{/if}
-						<span class="truncate text-sm text-slate-800 dark:text-slate-100">{file.name}</span>
+						<span class="truncate text-sm text-slate-800 dark:text-neutral-100">{file.name}</span>
 						{#if isPreviewable(file.mime_type)}
-							<span class="hidden rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-500 dark:text-slate-400 xl:inline">
+							<span class="hidden rounded bg-slate-100 dark:bg-neutral-900 px-1.5 py-0.5 text-[10px] text-slate-500 dark:text-neutral-400 xl:inline">
 								aperçu
 							</span>
 						{/if}
@@ -288,7 +288,7 @@
 								event.stopPropagation();
 								picker = picker === key ? null : key;
 							}}
-							class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-800 px-2 py-0.5 text-xs text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800"
+							class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-slate-200 dark:border-neutral-800 px-2 py-0.5 text-xs text-slate-600 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-900"
 						>
 							{#if categoryOf(file.category_id)}
 								<span
@@ -297,13 +297,13 @@
 								></span>
 								<span class="truncate">{categoryOf(file.category_id)?.name}</span>
 							{:else}
-								<span class="text-slate-400 dark:text-slate-500">+ Catégorie</span>
+								<span class="text-slate-400 dark:text-neutral-500">+ Catégorie</span>
 							{/if}
 						</button>
 						{#if picker === key}
-							<div class="absolute left-0 top-7 z-30 w-44 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-lg">
+							<div class="absolute left-0 top-7 z-30 w-44 rounded-lg border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-1 shadow-lg">
 								<button
-									class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+									class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-slate-500 dark:text-neutral-400 hover:bg-slate-50 dark:hover:bg-neutral-900"
 									onclick={(event) => {
 										event.stopPropagation();
 										picker = null;
@@ -314,7 +314,7 @@
 								</button>
 								{#each categories as category (category.id)}
 									<button
-										class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+										class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900"
 										onclick={(event) => {
 											event.stopPropagation();
 											picker = null;
@@ -328,15 +328,15 @@
 							</div>
 						{/if}
 					</div>
-					<span class="hidden w-20 text-right text-xs text-slate-400 dark:text-slate-500 sm:block">{formatSize(file.size)}</span>
-					<span class="hidden w-28 text-xs text-slate-400 dark:text-slate-500 lg:block">{formatDate(file.created_at)}</span>
+					<span class="hidden w-20 text-right text-xs text-slate-400 dark:text-neutral-500 sm:block">{formatSize(file.size)}</span>
+					<span class="hidden w-28 text-xs text-slate-400 dark:text-neutral-500 lg:block">{formatDate(file.created_at)}</span>
 					<div class="flex items-center gap-0.5">
 						<button
 							onclick={(event) => {
 								event.stopPropagation();
 								onDownload('file', file.id);
 							}}
-							class="rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
+							class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-900 hover:text-slate-700 dark:hover:text-neutral-200"
 							title="Télécharger"
 							aria-label="Télécharger {file.name}"
 						>
@@ -347,7 +347,7 @@
 								event.stopPropagation();
 								onShare('file', file.id);
 							}}
-							class="rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
+							class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-900 hover:text-slate-700 dark:hover:text-neutral-200"
 							title="Partager"
 							aria-label="Partager {file.name}"
 						>
@@ -361,19 +361,19 @@
 		<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
 			{#each folders as folder (folder.id)}
 				{@const key = `folder:${folder.id}`}
-				<div class="group relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 hover:border-blue-300 dark:hover:border-blue-700">
+				<div class="group relative rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-3 hover:border-blue-300 dark:hover:border-blue-700">
 					<div class="flex items-start justify-between">
 						<input
 							type="checkbox"
 							checked={selected.includes(key)}
 							onchange={() => onToggle(key)}
-							class="h-4 w-4 rounded border-slate-300 dark:border-slate-700"
+							class="h-4 w-4 rounded border-slate-300 dark:border-neutral-700"
 							aria-label="Sélectionner {folder.name}"
 						/>
 						<div class="flex items-center gap-0.5">
 							<button
 								onclick={() => onDownload('folder', folder.id)}
-								class="rounded p-1 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200"
+								class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:text-slate-700 dark:hover:text-neutral-200"
 								title="Télécharger le dossier (ZIP)"
 								aria-label="Télécharger {folder.name}"
 							>
@@ -381,7 +381,7 @@
 							</button>
 							<button
 								onclick={() => onShare('folder', folder.id)}
-								class="rounded p-1 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200"
+								class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:text-slate-700 dark:hover:text-neutral-200"
 								title="Partager"
 								aria-label="Partager {folder.name}"
 							>
@@ -391,12 +391,12 @@
 					</div>
 					<button class="mt-2 flex w-full flex-col items-center gap-2" onclick={() => onOpenFolder(folder.id)}>
 						<FolderClosed class="h-10 w-10 text-amber-500" />
-						<span class="w-full truncate text-center text-sm font-medium text-slate-800 dark:text-slate-100">{folder.name}</span>
+						<span class="w-full truncate text-center text-sm font-medium text-slate-800 dark:text-neutral-100">{folder.name}</span>
 					</button>
 					<div class="mt-2 flex justify-center">
 						<button
 							onclick={() => (picker = picker === key ? null : key)}
-							class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-800 px-2 py-0.5 text-xs text-slate-600 dark:text-slate-300"
+							class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-neutral-800 px-2 py-0.5 text-xs text-slate-600 dark:text-neutral-300"
 						>
 							{#if categoryOf(folder.category_id)}
 								<span
@@ -405,13 +405,13 @@
 								></span>
 								{categoryOf(folder.category_id)?.name}
 							{:else}
-								<span class="text-slate-400 dark:text-slate-500">+ Catégorie</span>
+								<span class="text-slate-400 dark:text-neutral-500">+ Catégorie</span>
 							{/if}
 						</button>
 						{#if picker === key}
-							<div class="absolute bottom-2 left-1/2 z-30 w-44 -translate-x-1/2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-lg">
+							<div class="absolute bottom-2 left-1/2 z-30 w-44 -translate-x-1/2 rounded-lg border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-1 shadow-lg">
 								<button
-									class="flex w-full items-center rounded px-2 py-1 text-left text-xs text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+									class="flex w-full items-center rounded px-2 py-1 text-left text-xs text-slate-500 dark:text-neutral-400 hover:bg-slate-50 dark:hover:bg-neutral-900"
 									onclick={() => {
 										picker = null;
 										onSetCategory('folder', folder.id, null);
@@ -421,7 +421,7 @@
 								</button>
 								{#each categories as category (category.id)}
 									<button
-										class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+										class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900"
 										onclick={() => {
 											picker = null;
 											onSetCategory('folder', folder.id, category.id);
@@ -439,19 +439,19 @@
 
 			{#each files as file (file.id)}
 				{@const key = `file:${file.id}`}
-				<div class="group relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 hover:border-blue-300 dark:hover:border-blue-700">
+				<div class="group relative rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-3 hover:border-blue-300 dark:hover:border-blue-700">
 					<div class="flex items-start justify-between">
 						<input
 							type="checkbox"
 							checked={selected.includes(key)}
 							onchange={() => onToggle(key)}
-							class="h-4 w-4 rounded border-slate-300 dark:border-slate-700"
+							class="h-4 w-4 rounded border-slate-300 dark:border-neutral-700"
 							aria-label="Sélectionner {file.name}"
 						/>
 						<div class="flex items-center gap-0.5">
 							<button
 								onclick={() => onDownload('file', file.id)}
-								class="rounded p-1 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200"
+								class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:text-slate-700 dark:hover:text-neutral-200"
 								title="Télécharger"
 								aria-label="Télécharger {file.name}"
 							>
@@ -459,7 +459,7 @@
 							</button>
 							<button
 								onclick={() => onShare('file', file.id)}
-								class="rounded p-1 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200"
+								class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:text-slate-700 dark:hover:text-neutral-200"
 								title="Partager"
 								aria-label="Partager {file.name}"
 							>
@@ -472,18 +472,18 @@
 							<ImageThumb
 								src="/api/files/{file.id}"
 								alt={file.name}
-								class="h-24 w-full rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-700"
+								class="h-24 w-full rounded-lg object-cover ring-1 ring-slate-200 dark:ring-neutral-800"
 							/>
 						{:else}
 							<FileIcon kind={fileKind(file.mime_type, file.name)} size="md" />
 						{/if}
-						<span class="w-full truncate text-center text-sm text-slate-800 dark:text-slate-100">{file.name}</span>
-						<span class="text-[11px] text-slate-400 dark:text-slate-500">{formatSize(file.size)}</span>
+						<span class="w-full truncate text-center text-sm text-slate-800 dark:text-neutral-100">{file.name}</span>
+						<span class="text-[11px] text-slate-400 dark:text-neutral-500">{formatSize(file.size)}</span>
 					</button>
 					<div class="mt-2 flex justify-center">
 						<button
 							onclick={() => (picker = picker === key ? null : key)}
-							class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-800 px-2 py-0.5 text-xs text-slate-600 dark:text-slate-300"
+							class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-neutral-800 px-2 py-0.5 text-xs text-slate-600 dark:text-neutral-300"
 						>
 							{#if categoryOf(file.category_id)}
 								<span
@@ -492,13 +492,13 @@
 								></span>
 								{categoryOf(file.category_id)?.name}
 							{:else}
-								<span class="text-slate-400 dark:text-slate-500">+ Catégorie</span>
+								<span class="text-slate-400 dark:text-neutral-500">+ Catégorie</span>
 							{/if}
 						</button>
 						{#if picker === key}
-							<div class="absolute bottom-2 left-1/2 z-30 w-44 -translate-x-1/2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-lg">
+							<div class="absolute bottom-2 left-1/2 z-30 w-44 -translate-x-1/2 rounded-lg border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-1 shadow-lg">
 								<button
-									class="flex w-full items-center rounded px-2 py-1 text-left text-xs text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+									class="flex w-full items-center rounded px-2 py-1 text-left text-xs text-slate-500 dark:text-neutral-400 hover:bg-slate-50 dark:hover:bg-neutral-900"
 									onclick={() => {
 										picker = null;
 										onSetCategory('file', file.id, null);
@@ -508,7 +508,7 @@
 								</button>
 								{#each categories as category (category.id)}
 									<button
-										class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+										class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900"
 										onclick={() => {
 											picker = null;
 											onSetCategory('file', file.id, category.id);

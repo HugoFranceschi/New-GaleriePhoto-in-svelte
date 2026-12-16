@@ -58,28 +58,28 @@
 	);
 </script>
 
-<header class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-3 sm:px-6 sm:py-4">
-	<div class="mb-2 flex flex-wrap items-center gap-1 text-xs text-slate-500 dark:text-slate-400 sm:mb-3 sm:text-sm">
+<header class="border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-3 py-3 sm:px-6 sm:py-4">
+	<div class="mb-2 flex flex-wrap items-center gap-1 text-xs text-slate-500 dark:text-neutral-400 sm:mb-3 sm:text-sm">
 		{#each breadcrumb as crumb, index (crumb.id ?? 'root')}
 			{#if index > 0}
-				<ChevronRight class="h-3.5 w-3.5 text-slate-300 dark:text-slate-600" />
+				<ChevronRight class="h-3.5 w-3.5 text-slate-300 dark:text-neutral-600" />
 			{/if}
 			{#if index === breadcrumb.length - 1}
-				<span class="font-medium text-slate-800 dark:text-slate-100">{crumb.name}</span>
+				<span class="font-medium text-slate-800 dark:text-neutral-100">{crumb.name}</span>
 			{:else}
 				<a class="rounded px-1 hover:text-blue-600 dark:hover:text-blue-400" href={crumb.id ? `/folder/${crumb.id}` : '/'}>{crumb.name}</a>
 			{/if}
 		{/each}
 		{#if categoryName}
-			<ChevronRight class="h-3.5 w-3.5 text-slate-300 dark:text-slate-600" />
-			<span class="font-medium text-slate-800 dark:text-slate-100">{categoryName}</span>
+			<ChevronRight class="h-3.5 w-3.5 text-slate-300 dark:text-neutral-600" />
+			<span class="font-medium text-slate-800 dark:text-neutral-100">{categoryName}</span>
 		{/if}
 	</div>
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<div class="min-w-0">
-			<h1 class="truncate text-lg font-semibold text-slate-900 dark:text-slate-100 sm:text-xl">{title}</h1>
-			<p class="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
+			<h1 class="truncate text-lg font-semibold text-slate-900 dark:text-neutral-100 sm:text-xl">{title}</h1>
+			<p class="text-xs text-slate-500 dark:text-neutral-400">{subtitle}</p>
 		</div>
 
 		<div class="flex flex-wrap items-center gap-2">
@@ -88,7 +88,7 @@
 					<input
 						bind:value={folderName}
 						placeholder="Nom du dossier"
-						class="w-32 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-sm outline-none focus:border-blue-500 sm:w-48"
+						class="w-32 rounded-lg border border-slate-300 dark:border-neutral-700 px-3 py-1.5 text-sm outline-none focus:border-blue-500 sm:w-48"
 					/>
 					<button
 						type="submit"
@@ -100,7 +100,7 @@
 					<button
 						type="button"
 						onclick={() => (newFolderOpen = false)}
-						class="rounded-lg px-2 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+						class="rounded-lg px-2 py-1.5 text-sm text-slate-500 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-neutral-900"
 					>
 						Annuler
 					</button>
@@ -108,7 +108,7 @@
 			{:else}
 				<button
 					onclick={() => (newFolderOpen = true)}
-					class="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 sm:px-3"
+					class="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-neutral-800 px-2.5 py-1.5 text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900 sm:px-3"
 					title="Nouveau dossier"
 					aria-label="Nouveau dossier"
 				>
@@ -124,17 +124,17 @@
 				<input type="file" multiple class="sr-only" onchange={handleInput} />
 			</label>
 			<label
-				class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 sm:px-3"
+				class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 dark:border-neutral-800 px-2.5 py-1.5 text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900 sm:px-3"
 				title="Importer un dossier"
 			>
 				<FolderUp class="h-4 w-4" /> <span class="hidden sm:inline">Importer un dossier</span>
 				<input type="file" multiple class="sr-only" use:directoryInput onchange={handleInput} />
 			</label>
 
-			<div class="ml-1 flex rounded-lg border border-slate-200 dark:border-slate-800 p-0.5">
+			<div class="ml-1 flex rounded-lg border border-slate-200 dark:border-neutral-800 p-0.5">
 				<button
 					onclick={() => onViewChange('list')}
-					class="rounded-md p-1.5 {view === 'list' ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}"
+					class="rounded-md p-1.5 {view === 'list' ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'text-slate-500 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-neutral-900'}"
 					title="Vue liste"
 					aria-label="Vue liste"
 				>
@@ -142,7 +142,7 @@
 				</button>
 				<button
 					onclick={() => onViewChange('grid')}
-					class="rounded-md p-1.5 {view === 'grid' ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}"
+					class="rounded-md p-1.5 {view === 'grid' ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'text-slate-500 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-neutral-900'}"
 					title="Vue grille"
 					aria-label="Vue grille"
 				>

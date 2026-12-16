@@ -11,8 +11,8 @@
 <button
 	type="button"
 	onclick={toggleTheme}
-	class="inline-flex items-center gap-2 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100 {compact
-		? 'border border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-900'
+	class="inline-flex items-center gap-2 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-neutral-300 dark:hover:bg-neutral-900 dark:hover:text-neutral-100 {compact
+		? 'border border-slate-200 bg-white p-2 dark:border-neutral-800 dark:bg-neutral-950'
 		: 'px-2 py-1.5'} {className}"
 	title={label}
 	aria-label={dark ? 'Activer le mode clair' : 'Activer le mode sombre'}

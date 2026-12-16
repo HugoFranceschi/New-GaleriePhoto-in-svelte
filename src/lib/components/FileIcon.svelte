@@ -18,7 +18,7 @@
 {:else if kind === 'archive'}
 	<FileArchive class="{className} shrink-0 text-amber-600" />
 {:else if kind === 'text'}
-	<FileText class="{className} shrink-0 text-slate-500 dark:text-slate-400" />
+	<FileText class="{className} shrink-0 text-slate-500 dark:text-neutral-400" />
 {:else}
-	<FileIconBase class="{className} shrink-0 text-slate-400 dark:text-slate-500" />
+	<FileIconBase class="{className} shrink-0 text-slate-400 dark:text-neutral-500" />
 {/if}

@@ -5,9 +5,9 @@
 	const toasts = $derived(getToasts());
 
 	const styles = {
-		success: 'border-emerald-200 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300',
-		error: 'border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/50 text-red-800 dark:text-red-300',
-		info: 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100'
+		success: 'border-emerald-200 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300',
+		error: 'border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-500/15 text-red-800 dark:text-red-300',
+		info: 'border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 text-slate-800 dark:text-neutral-100'
 	};
 </script>
 
