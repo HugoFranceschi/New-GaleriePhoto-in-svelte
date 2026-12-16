@@ -5,6 +5,7 @@
 	import FileBrowser from './FileBrowser.svelte';
 	import SelectionBar from './SelectionBar.svelte';
 	import ConfirmModal from './ConfirmModal.svelte';
+	import RenameModal from './RenameModal.svelte';
 	import ShareModal from './ShareModal.svelte';
 	import UploadProgress from './UploadProgress.svelte';
 	import { pushToast } from '#lib/toasts.svelte.ts';
@@ -20,6 +21,10 @@
 	let deleting = $state(false);
 	let counts = $state({ files: 0, folders: 0 });
 	let shareTarget = $state<{ type: 'file' | 'folder'; id: string; name: string } | null>(null);
+	let renameTarget = $state<{ id: string; name: string } | null>(null);
+	let renaming = $state(false);
+	let dateFrom = $state('');
+	let dateTo = $state('');
 
 	const categoryName = $derived(
 		data.categoryId ? (data.categories.find((category) => category.id === data.categoryId)?.name ?? null) : null
@@ -45,9 +50,46 @@
 		selected = selected.includes(key) ? selected.filter((entry) => entry !== key) : [...selected, key];
 	}
 
+	function dayOf(value: string): string {
+		if (!value) return '';
+		const normalized = value.includes('T') ? value : `${value.replace(' ', 'T')}Z`;
+		const date = new Date(normalized);
+		if (Number.isNaN(date.getTime())) return value.slice(0, 10);
+		const pad = (part: number) => String(part).padStart(2, '0');
+		return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+	}
+
+	const dateFiltered = $derived(dateFrom !== '' || dateTo !== '');
+	const visibleFiles = $derived(
+		dateFiltered
+			? data.files.filter((file) => {
+					const day = dayOf(file.created_at);
+					if (dateFrom && day < dateFrom) return false;
+					if (dateTo && day > dateTo) return false;
+					return true;
+				})
+			: data.files
+	);
+
+	function setDateFrom(value: string) {
+		dateFrom = value;
+		selected = [];
+	}
+
+	function setDateTo(value: string) {
+		dateTo = value;
+		selected = [];
+	}
+
+	function clearDates() {
+		dateFrom = '';
+		dateTo = '';
+		selected = [];
+	}
+
 	const allKeys = $derived([
 		...data.folders.map((folder) => `folder:${folder.id}`),
-		...data.files.map((file) => `file:${file.id}`)
+		...visibleFiles.map((file) => `file:${file.id}`)
 	]);
 
 	function toggleAll(value: boolean) {
@@ -72,6 +114,28 @@
 
 	function downloadFile(file: FileItem) {
 		location.href = `/api/files/${file.id}?download=1`;
+	}
+
+	async function renameFile(id: string, name: string): Promise<boolean> {
+		if (renaming) return false;
+		renaming = true;
+		try {
+			const res = await fetch(`/api/files/${id}`, {
+				method: 'PATCH',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ name })
+			});
+			const body = await res.json().catch(() => ({}));
+			if (!res.ok) {
+				pushToast(body.message ?? 'Renommage impossible.', 'error');
+				return false;
+			}
+			await invalidateAll();
+			pushToast('Fichier renommé.', 'success');
+			return true;
+		} finally {
+			renaming = false;
+		}
 	}
 
 	function downloadFolder(folderId: string) {
@@ -223,12 +287,37 @@
 		onViewChange={setView}
 		onNewFolder={createFolder}
 		onUpload={upload}
+		{dateFrom}
+		{dateTo}
+		onDateFromChange={setDateFrom}
+		onDateToChange={setDateTo}
+		onClearDates={clearDates}
 	/>
+
+	{#if dateFiltered}
+		<div
+			class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-blue-50/50 px-3 py-2 text-xs text-slate-600 dark:border-neutral-800 dark:bg-blue-500/10 dark:text-neutral-300 sm:px-6"
+		>
+			<span>
+				Filtre de date actif : {visibleFiles.length} fichier{visibleFiles.length > 1 ? 's' : ''} affiché{visibleFiles.length > 1 ? 's' : ''} sur {data.files.length}.
+			</span>
+			<button
+				type="button"
+				onclick={clearDates}
+				class="font-medium text-blue-600 hover:underline dark:text-blue-400"
+			>
+				Effacer le filtre
+			</button>
+		</div>
+	{/if}
 
 	<div class="flex-1 px-3 pb-36 pt-4 sm:px-6 sm:pb-28 sm:pt-5">
 		<FileBrowser
 			folders={data.folders}
-			files={data.files}
+			files={visibleFiles}
+			emptyHint={dateFiltered && data.files.length > 0
+				? 'Aucun fichier ne correspond à ces dates.'
+				: undefined}
 			categories={data.categories}
 			{view}
 			{selected}
@@ -245,6 +334,7 @@
 				}
 			}}
 			onSetCategory={setItemCategory}
+			onRename={(file) => (renameTarget = { id: file.id, name: file.name })}
 			onShare={(type, id) => {
 				const name =
 					type === 'file'
@@ -277,6 +367,13 @@
 	busy={deleting}
 	onConfirm={confirmDelete}
 	onCancel={() => (confirming = false)}
+/>
+
+<RenameModal
+	target={renameTarget}
+	busy={renaming}
+	onSubmit={(name) => (renameTarget ? renameFile(renameTarget.id, name) : Promise.resolve(false))}
+	onClose={() => (renameTarget = null)}
 />
 
 <ShareModal target={shareTarget} onClose={() => (shareTarget = null)} />

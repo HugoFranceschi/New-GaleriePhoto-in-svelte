@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChevronRight, FolderPlus, FolderUp, LayoutGrid, List, Upload } from '@lucide/svelte';
+	import { CalendarDays, ChevronRight, FolderPlus, FolderUp, LayoutGrid, List, Upload, X } from '@lucide/svelte';
 	import type { BreadcrumbItem } from '#lib/types.ts';
 
 	let {
@@ -8,12 +8,22 @@
 		view,
 		onViewChange,
 		onNewFolder,
-		onUpload
+		onUpload,
+		dateFrom,
+		dateTo,
+		onDateFromChange,
+		onDateToChange,
+		onClearDates
 	}: {
 		breadcrumb: BreadcrumbItem[];
 		categoryName: string | null;
 		view: 'list' | 'grid';
 		onViewChange: (view: 'list' | 'grid') => void;
+		dateFrom: string;
+		dateTo: string;
+		onDateFromChange: (value: string) => void;
+		onDateToChange: (value: string) => void;
+		onClearDates: () => void;
 		onNewFolder: (name: string) => Promise<boolean>;
 		onUpload: (entries: { file: File; path: string }[]) => Promise<void> | void;
 	} = $props();
@@ -83,6 +93,49 @@
 		</div>
 
 		<div class="flex flex-wrap items-center gap-2">
+			<div
+				class="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-slate-500 dark:border-neutral-800 dark:text-neutral-400"
+				role="group"
+				aria-label="Filtrer par date"
+			>
+				<CalendarDays class="h-4 w-4 shrink-0" />
+				<label class="flex items-center gap-1">
+					Du
+					<input
+						type="date"
+						value={dateFrom}
+						max={dateTo || undefined}
+						onchange={(event) =>
+							onDateFromChange((event.currentTarget as HTMLInputElement).value)}
+						class="rounded border border-slate-200 bg-transparent px-1.5 py-0.5 text-xs text-slate-700 outline-none focus:border-blue-500 dark:border-neutral-800 dark:text-neutral-200"
+						aria-label="Date de début"
+					/>
+				</label>
+				<label class="flex items-center gap-1">
+					Au
+					<input
+						type="date"
+						value={dateTo}
+						min={dateFrom || undefined}
+						onchange={(event) =>
+							onDateToChange((event.currentTarget as HTMLInputElement).value)}
+						class="rounded border border-slate-200 bg-transparent px-1.5 py-0.5 text-xs text-slate-700 outline-none focus:border-blue-500 dark:border-neutral-800 dark:text-neutral-200"
+						aria-label="Date de fin"
+					/>
+				</label>
+				{#if dateFrom || dateTo}
+					<button
+						type="button"
+						onclick={onClearDates}
+						class="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-neutral-500 dark:hover:bg-neutral-900 dark:hover:text-neutral-200"
+						title="Effacer le filtre de date"
+						aria-label="Effacer le filtre de date"
+					>
+						<X class="h-3.5 w-3.5" />
+					</button>
+				{/if}
+			</div>
+
 			{#if newFolderOpen}
 									<form class="flex items-center gap-2" onsubmit={submitFolder}>
 					<input

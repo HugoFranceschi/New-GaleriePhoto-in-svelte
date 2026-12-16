@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Download, FolderClosed, Share2, Upload } from '@lucide/svelte';
+	import { Download, FolderClosed, Pencil, Share2, Upload } from '@lucide/svelte';
 	import type { Category, FileItem, Folder } from '#lib/types.ts';
 	import { fileKind, formatDate, formatSize, isPreviewable } from '#lib/format.ts';
 	import FileIcon from './FileIcon.svelte';
@@ -19,6 +19,7 @@
 		onSetCategory,
 		onShare,
 		onDownload,
+		onRename,
 		onUpload
 	}: {
 		folders: Folder[];
@@ -34,6 +35,7 @@
 		onSetCategory: (type: 'file' | 'folder', id: string, categoryId: string | null) => void;
 		onShare: (type: 'file' | 'folder', id: string) => void;
 		onDownload: (type: 'file' | 'folder', id: string) => void;
+		onRename: (file: FileItem) => void;
 		onUpload: (entries: { file: File; path: string }[]) => void;
 	} = $props();
 
@@ -334,6 +336,17 @@
 						<button
 							onclick={(event) => {
 								event.stopPropagation();
+								onRename(file);
+							}}
+							class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-900 hover:text-slate-700 dark:hover:text-neutral-200"
+							title="Renommer"
+							aria-label="Renommer {file.name}"
+						>
+							<Pencil class="h-4 w-4" />
+						</button>
+						<button
+							onclick={(event) => {
+								event.stopPropagation();
 								onDownload('file', file.id);
 							}}
 							class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-900 hover:text-slate-700 dark:hover:text-neutral-200"
@@ -449,6 +462,14 @@
 							aria-label="Sélectionner {file.name}"
 						/>
 						<div class="flex items-center gap-0.5">
+							<button
+								onclick={() => onRename(file)}
+								class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:text-slate-700 dark:hover:text-neutral-200"
+								title="Renommer"
+								aria-label="Renommer {file.name}"
+							>
+								<Pencil class="h-4 w-4" />
+							</button>
 							<button
 								onclick={() => onDownload('file', file.id)}
 								class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:text-slate-700 dark:hover:text-neutral-200"

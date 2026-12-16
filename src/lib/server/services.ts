@@ -210,6 +210,18 @@ export function getFileRecord(ownerId: string, id: string): FileRecord | null {
 	);
 }
 
+export function renameFile(ownerId: string, id: string, name: string): FileItem {
+	const clean = (name ?? '').trim();
+	if (!clean) fail(400, 'Le nom est obligatoire.');
+	if (clean.length > 255) fail(400, 'Le nom est trop long (255 caractères maximum).');
+	if (clean === '.' || clean === '..' || /[\\/]/.test(clean)) fail(400, 'Nom de fichier invalide.');
+	const result = getDb()
+		.prepare('UPDATE files SET name = ? WHERE id = ? AND owner_id = ?')
+		.run(clean, id, ownerId);
+	if (result.changes === 0) fail(404, 'Fichier introuvable.');
+	return getFile(ownerId, id) as FileItem;
+}
+
 export function getStorageName(fileId: string): string | null {
 	const row = getDb().prepare('SELECT storage_name FROM files WHERE id = ?').get(fileId) as
 		| { storage_name: string }
