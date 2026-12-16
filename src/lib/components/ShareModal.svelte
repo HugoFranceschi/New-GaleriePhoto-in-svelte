@@ -75,7 +75,7 @@
 {#if target}
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4" role="presentation" onclick={onClose}>
 		<div
-			class="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl sm:p-6"
+			class="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-xl sm:p-6"
 			role="dialog"
 			aria-modal="true"
 			aria-labelledby="share-title"
@@ -84,26 +84,26 @@
 			onkeydown={() => {}}
 		>
 			<div class="mb-1 flex items-center justify-between">
-				<h2 id="share-title" class="flex items-center gap-2 text-base font-semibold text-slate-900">
-					<Link2 class="h-4 w-4 text-blue-600" /> Partager
+				<h2 id="share-title" class="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-100">
+					<Link2 class="h-4 w-4 text-blue-600 dark:text-blue-400" /> Partager
 				</h2>
-				<button onclick={onClose} class="rounded p-1 text-slate-400 hover:bg-slate-100" aria-label="Fermer">
+				<button onclick={onClose} class="rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Fermer">
 					<X class="h-4 w-4" />
 				</button>
 			</div>
-			<p class="mb-4 truncate text-sm text-slate-500">{target.name}</p>
+			<p class="mb-4 truncate text-sm text-slate-500 dark:text-slate-400">{target.name}</p>
 
 			{#if loading}
-				<p class="py-6 text-center text-sm text-slate-500">Création du lien…</p>
+				<p class="py-6 text-center text-sm text-slate-500 dark:text-slate-400">Création du lien…</p>
 			{:else if link}
-				<p class="mb-2 text-sm text-slate-600">
+				<p class="mb-2 text-sm text-slate-600 dark:text-slate-300">
 					Toute personne avec ce lien peut consulter et télécharger, sans modifier.
 				</p>
 				<div class="mb-4 flex items-center gap-2">
 					<input
 						readonly
 						value={link}
-						class="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+						class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
 					/>
 					<button
 						onclick={copy}
@@ -114,12 +114,12 @@
 					</button>
 				</div>
 				<div class="flex items-center justify-between">
-					<a href={link} target="_blank" rel="noopener" class="text-sm text-blue-600 hover:underline">
+					<a href={link} target="_blank" rel="noopener" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">
 						Ouvrir le lien
 					</a>
 					<button
 						onclick={revoke}
-						class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50"
+						class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 dark:border-red-900 px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
 					>
 						<Trash2 class="h-4 w-4" /> Révoquer
 					</button>

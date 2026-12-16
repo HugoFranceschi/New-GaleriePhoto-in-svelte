@@ -9,13 +9,13 @@
 </script>
 
 <div class="mx-auto max-w-4xl px-3 py-6 sm:px-6 sm:py-10">
-	<div class="mb-4 flex items-center gap-2 text-sm text-slate-500">
+	<div class="mb-4 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
 		<Share2 class="h-4 w-4" />
 		<span>Dossier partagé en lecture seule</span>
 	</div>
 
 	<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-		<h1 class="min-w-0 truncate text-xl font-semibold text-slate-900 sm:text-2xl">{rootName}</h1>
+		<h1 class="min-w-0 truncate text-xl font-semibold text-slate-900 dark:text-slate-100 sm:text-2xl">{rootName}</h1>
 		{#if data.kind === 'folder' && data.folder}
 			<a
 				href="/s/{data.token}/download?folder={data.folder.id}"
@@ -27,12 +27,12 @@
 	</div>
 
 	{#if data.kind === 'file' && data.file}
-		<div class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+		<div class="mt-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5">
 			<div class="flex items-center gap-3">
 				<FileIcon kind={fileKind(data.file.mime_type, data.file.name)} />
 				<div class="min-w-0 flex-1">
-					<p class="truncate font-medium text-slate-900">{data.file.name}</p>
-					<p class="text-xs text-slate-500">
+					<p class="truncate font-medium text-slate-900 dark:text-slate-100">{data.file.name}</p>
+					<p class="text-xs text-slate-500 dark:text-slate-400">
 						{formatSize(data.file.size)} · {formatDate(data.file.created_at)}
 					</p>
 				</div>
@@ -45,40 +45,40 @@
 			</div>
 		</div>
 	{:else}
-		<nav class="mb-4 flex flex-wrap items-center gap-1 text-sm text-slate-500">
-			<a class="rounded px-1 hover:text-blue-600" href="/s/{data.token}">{data.root?.name}</a>
+		<nav class="mb-4 flex flex-wrap items-center gap-1 text-sm text-slate-500 dark:text-slate-400">
+			<a class="rounded px-1 hover:text-blue-600 dark:hover:text-blue-400" href="/s/{data.token}">{data.root?.name}</a>
 			{#each data.breadcrumb as crumb (crumb.id)}
 				<ChevronRight class="h-3.5 w-3.5" />
-				<a class="rounded px-1 hover:text-blue-600" href="/s/{data.token}?folder={crumb.id}">{crumb.name}</a>
+				<a class="rounded px-1 hover:text-blue-600 dark:hover:text-blue-400" href="/s/{data.token}?folder={crumb.id}">{crumb.name}</a>
 			{/each}
 		</nav>
 
-		<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+		<div class="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
 			{#if data.folders.length === 0 && data.files.length === 0}
-				<p class="px-5 py-10 text-center text-sm text-slate-500">Ce dossier est vide.</p>
+				<p class="px-5 py-10 text-center text-sm text-slate-500 dark:text-slate-400">Ce dossier est vide.</p>
 			{/if}
 
 			{#each data.folders as folder (folder.id)}
 				<a
 					href="/s/{data.token}?folder={folder.id}"
-					class="flex items-center gap-3 border-b border-slate-100 px-3 py-3 hover:bg-slate-50 sm:px-5"
+					class="flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 px-3 py-3 hover:bg-slate-50 dark:hover:bg-slate-800 sm:px-5"
 				>
 					<FolderClosed class="h-5 w-5 text-amber-500" />
-					<span class="flex-1 truncate text-sm font-medium text-slate-800">{folder.name}</span>
-					<span class="text-xs text-slate-400">Dossier</span>
+					<span class="flex-1 truncate text-sm font-medium text-slate-800 dark:text-slate-100">{folder.name}</span>
+					<span class="text-xs text-slate-400 dark:text-slate-500">Dossier</span>
 				</a>
 			{/each}
 
 			{#each data.files as file (file.id)}
-				<div class="flex items-center gap-3 border-b border-slate-100 px-3 py-3 last:border-0 sm:px-5">
+				<div class="flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 px-3 py-3 last:border-0 sm:px-5">
 					<FileIcon kind={fileKind(file.mime_type, file.name)} />
 					<div class="min-w-0 flex-1">
-						<p class="truncate text-sm font-medium text-slate-800">{file.name}</p>
-						<p class="text-xs text-slate-400">{formatSize(file.size)} · {formatDate(file.created_at)}</p>
+						<p class="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{file.name}</p>
+						<p class="text-xs text-slate-400 dark:text-slate-500">{formatSize(file.size)} · {formatDate(file.created_at)}</p>
 					</div>
 					<a
 						href="/s/{data.token}/file/{file.id}?download=1"
-						class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+						class="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
 					>
 						<Download class="h-3.5 w-3.5" /> Télécharger
 					</a>

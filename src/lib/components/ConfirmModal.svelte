@@ -27,7 +27,7 @@
 		onclick={onCancel}
 	>
 		<div
-			class="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl sm:p-6"
+			class="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-xl sm:p-6"
 			role="dialog"
 			aria-modal="true"
 			aria-labelledby="confirm-title"
@@ -35,15 +35,15 @@
 			onclick={(event) => event.stopPropagation()}
 			onkeydown={() => {}}
 		>
-			<div class="mb-3 flex items-center gap-2 text-red-600">
+			<div class="mb-3 flex items-center gap-2 text-red-600 dark:text-red-400">
 				<AlertTriangle class="h-5 w-5" />
-				<h2 id="confirm-title" class="text-base font-semibold text-slate-900">{title}</h2>
+				<h2 id="confirm-title" class="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
 			</div>
-			<p class="mb-6 text-sm text-slate-600">{description}</p>
+			<p class="mb-6 text-sm text-slate-600 dark:text-slate-300">{description}</p>
 			<div class="flex justify-end gap-2">
 				<button
 					onclick={onCancel}
-					class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+					class="rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
 				>
 					Annuler
 				</button>
