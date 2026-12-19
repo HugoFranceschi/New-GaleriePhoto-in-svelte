@@ -17,7 +17,7 @@ export const GET: RequestHandler = async ({ params, request, url }) => {
 			file,
 			data,
 			url.searchParams.get('download') === '1',
-			request.headers.get('range')
+			request?.headers?.get('range') ?? null
 		);
 	} catch {
 		return json({ message: 'Fichier physique absent.' }, { status: 410 });

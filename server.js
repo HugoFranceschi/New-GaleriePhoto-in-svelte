@@ -4,5 +4,5 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 process.env.BODY_SIZE_LIMIT = process.env.BODY_SIZE_LIMIT || 'Infinity';
-const entry = pathToFileURL(path.resolve('build/index.js')).href;
+const entry = pathToFileURL(path.resolve('.svelte-kit/output/server/index.js')).href;
 await import(entry);

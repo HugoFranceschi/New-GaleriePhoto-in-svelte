@@ -1,6 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto, invalidateAll } from '$app/navigation';
+
+	function uuid(): string {
+		if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+			return crypto.randomUUID();
+		}
+		const bytes = new Uint8Array(16);
+		crypto.getRandomValues(bytes);
+		bytes[6] = (bytes[6] & 0x0f) | 0x40;
+		bytes[8] = (bytes[8] & 0x3f) | 0x80;
+		const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+		return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+	}
 	import Header from './Header.svelte';
 	import FileBrowser from './FileBrowser.svelte';
 	import SelectionBar from './SelectionBar.svelte';
@@ -154,7 +166,7 @@
 	async function upload(entries: { file: File; path: string }[]) {
 		if (entries.length === 0) return;
 		const items: UploadItem[] = entries.map((entry) => ({
-			id: crypto.randomUUID(),
+			id: uuid(),
 			label: entry.path || entry.file.name,
 			status: 'pending'
 		}));
