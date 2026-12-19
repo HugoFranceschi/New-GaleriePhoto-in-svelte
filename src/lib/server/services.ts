@@ -115,6 +115,23 @@ export function createFolder(ownerId: string, name: string, parentId: string | n
 	return assertFolder(ownerId, id);
 }
 
+export function renameFolder(ownerId: string, id: string, name: string): Folder {
+	const clean = (name ?? '').trim();
+	if (!clean) fail(400, 'Le nom est obligatoire.');
+	if (clean.length > 120) fail(400, 'Le nom est trop long (120 caractères maximum).');
+	if (clean === '.' || clean === '..' || /[\\/]/.test(clean)) fail(400, 'Nom de dossier invalide.');
+	const folder = assertFolder(ownerId, id);
+	const db = getDb();
+	const existing = db
+		.prepare(
+			'SELECT id FROM folders WHERE owner_id = ? AND parent_id IS ? AND name = ? COLLATE NOCASE AND id <> ?'
+		)
+		.get(ownerId, folder.parent_id, clean, id);
+	if (existing) fail(409, 'Un dossier porte déjà ce nom ici.');
+	db.prepare('UPDATE folders SET name = ? WHERE id = ? AND owner_id = ?').run(clean, id, ownerId);
+	return assertFolder(ownerId, id);
+}
+
 /** Ancestors of a folder, oldest first. */
 export function getBreadcrumb(ownerId: string, folderId: string | null): BreadcrumbItem[] {
 	const db = getDb();

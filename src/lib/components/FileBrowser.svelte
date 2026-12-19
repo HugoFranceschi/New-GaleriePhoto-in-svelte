@@ -35,7 +35,7 @@
 		onSetCategory: (type: 'file' | 'folder', id: string, categoryId: string | null) => void;
 		onShare: (type: 'file' | 'folder', id: string) => void;
 		onDownload: (type: 'file' | 'folder', id: string) => void;
-		onRename: (file: FileItem) => void;
+		onRename: (type: 'file' | 'folder', id: string, name: string) => void;
 		onUpload: (entries: { file: File; path: string }[]) => void;
 	} = $props();
 
@@ -224,6 +224,17 @@
 						<button
 							onclick={(event) => {
 								event.stopPropagation();
+								onRename('folder', folder.id, folder.name);
+							}}
+							class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-900 hover:text-slate-700 dark:hover:text-neutral-200"
+							title="Renommer"
+							aria-label="Renommer {folder.name}"
+						>
+							<Pencil class="h-4 w-4" />
+						</button>
+						<button
+							onclick={(event) => {
+								event.stopPropagation();
 								onDownload('folder', folder.id);
 							}}
 							class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-900 hover:text-slate-700 dark:hover:text-neutral-200"
@@ -336,7 +347,7 @@
 						<button
 							onclick={(event) => {
 								event.stopPropagation();
-								onRename(file);
+								onRename('file', file.id, file.name);
 							}}
 							class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-900 hover:text-slate-700 dark:hover:text-neutral-200"
 							title="Renommer"
@@ -384,6 +395,14 @@
 							aria-label="Sélectionner {folder.name}"
 						/>
 						<div class="flex items-center gap-0.5">
+							<button
+								onclick={() => onRename('folder', folder.id, folder.name)}
+								class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:text-slate-700 dark:hover:text-neutral-200"
+								title="Renommer"
+								aria-label="Renommer {folder.name}"
+							>
+								<Pencil class="h-4 w-4" />
+							</button>
 							<button
 								onclick={() => onDownload('folder', folder.id)}
 								class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:text-slate-700 dark:hover:text-neutral-200"
@@ -463,7 +482,7 @@
 						/>
 						<div class="flex items-center gap-0.5">
 							<button
-								onclick={() => onRename(file)}
+								onclick={() => onRename('file', file.id, file.name)}
 								class="rounded p-1 text-slate-400 dark:text-neutral-500 hover:text-slate-700 dark:hover:text-neutral-200"
 								title="Renommer"
 								aria-label="Renommer {file.name}"

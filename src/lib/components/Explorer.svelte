@@ -21,7 +21,7 @@
 	let deleting = $state(false);
 	let counts = $state({ files: 0, folders: 0 });
 	let shareTarget = $state<{ type: 'file' | 'folder'; id: string; name: string } | null>(null);
-	let renameTarget = $state<{ id: string; name: string } | null>(null);
+	let renameTarget = $state<{ type: 'file' | 'folder'; id: string; name: string } | null>(null);
 	let renaming = $state(false);
 	let dateFrom = $state('');
 	let dateTo = $state('');
@@ -116,11 +116,11 @@
 		location.href = `/api/files/${file.id}?download=1`;
 	}
 
-	async function renameFile(id: string, name: string): Promise<boolean> {
+	async function renameItem(type: 'file' | 'folder', id: string, name: string): Promise<boolean> {
 		if (renaming) return false;
 		renaming = true;
 		try {
-			const res = await fetch(`/api/files/${id}`, {
+			const res = await fetch(type === 'file' ? `/api/files/${id}` : `/api/folders/${id}`, {
 				method: 'PATCH',
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({ name })
@@ -131,7 +131,7 @@
 				return false;
 			}
 			await invalidateAll();
-			pushToast('Fichier renommé.', 'success');
+			pushToast(type === 'file' ? 'Fichier renommé.' : 'Dossier renommé.', 'success');
 			return true;
 		} finally {
 			renaming = false;
@@ -334,7 +334,7 @@
 				}
 			}}
 			onSetCategory={setItemCategory}
-			onRename={(file) => (renameTarget = { id: file.id, name: file.name })}
+			onRename={(type, id, name) => (renameTarget = { type, id, name })}
 			onShare={(type, id) => {
 				const name =
 					type === 'file'
@@ -372,7 +372,8 @@
 <RenameModal
 	target={renameTarget}
 	busy={renaming}
-	onSubmit={(name) => (renameTarget ? renameFile(renameTarget.id, name) : Promise.resolve(false))}
+			onSubmit={(name) =>
+			renameTarget ? renameItem(renameTarget.type, renameTarget.id, name) : Promise.resolve(false)}
 	onClose={() => (renameTarget = null)}
 />
 
