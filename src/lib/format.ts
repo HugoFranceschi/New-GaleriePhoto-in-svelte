@@ -15,6 +15,24 @@ const IMAGE_MIME_BY_EXT: Record<string, string> = {
 	heif: 'image/heif'
 };
 
+const VIDEO_MIME_BY_EXT: Record<string, string> = {
+	mp4: 'video/mp4',
+	m4v: 'video/mp4',
+	webm: 'video/webm',
+	ogv: 'video/ogg',
+	mov: 'video/quicktime',
+	mpg: 'video/mpeg',
+	mpeg: 'video/mpeg',
+	avi: 'video/x-msvideo',
+	mkv: 'video/x-matroska'
+};
+
+const MIME_BY_EXT: Record<string, string> = {
+	...IMAGE_MIME_BY_EXT,
+	...VIDEO_MIME_BY_EXT,
+	pdf: 'application/pdf'
+};
+
 function extensionOf(name: string): string {
 	const dot = name.lastIndexOf('.');
 	return dot >= 0 ? name.slice(dot + 1).toLowerCase() : '';
@@ -24,19 +42,21 @@ function extensionOf(name: string): string {
 export function resolveMimeType(name: string, mimeType: string): string {
 	const given = (mimeType ?? '').trim();
 	if (given && given !== 'application/octet-stream') return given;
-	return IMAGE_MIME_BY_EXT[extensionOf(name)] ?? (given || 'application/octet-stream');
+	return MIME_BY_EXT[extensionOf(name)] ?? (given || 'application/octet-stream');
 }
 
 export function isPreviewable(mimeType: string, name = ''): boolean {
-	return resolveMimeType(name, mimeType).startsWith('image/') || mimeType === 'application/pdf';
+	const type = resolveMimeType(name, mimeType);
+	return type.startsWith('image/') || type.startsWith('video/') || type === 'application/pdf';
 }
 
 export function fileKind(mimeType: string, name: string): FileKind {
 	const ext = extensionOf(name);
-	if (resolveMimeType(name, mimeType).startsWith('image/')) return 'image';
-	if (mimeType === 'application/pdf' || ext === 'pdf') return 'pdf';
-	if (mimeType.startsWith('video/')) return 'video';
-	if (mimeType.startsWith('audio/')) return 'audio';
+	const type = resolveMimeType(name, mimeType);
+	if (type.startsWith('image/')) return 'image';
+	if (type === 'application/pdf') return 'pdf';
+	if (type.startsWith('video/')) return 'video';
+	if (type.startsWith('audio/')) return 'audio';
 	if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return 'archive';
 	if (mimeType.startsWith('text/') || ['txt', 'md', 'json', 'csv', 'log', 'html', 'css'].includes(ext)) {
 		return 'text';

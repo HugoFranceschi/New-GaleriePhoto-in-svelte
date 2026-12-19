@@ -5,7 +5,7 @@ import { fileResponse } from '#lib/server/download.ts';
 import { readFile } from '#lib/server/storage.ts';
 import type { RequestHandler } from './$types';
 
-export const GET: RequestHandler = async ({ locals, params, url }) => {
+export const GET: RequestHandler = async ({ locals, params, request, url }) => {
 	try {
 		const user = requireUser(locals);
 		const file = getFileRecord(user.id, params.id);
@@ -18,7 +18,12 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 			return json({ message: 'Fichier physique absent.' }, { status: 410 });
 		}
 
-		return fileResponse(file, data, url.searchParams.get('download') === '1');
+		return fileResponse(
+			file,
+			data,
+			url.searchParams.get('download') === '1',
+			request.headers.get('range')
+		);
 	} catch (error) {
 		return errorResponse(error);
 	}

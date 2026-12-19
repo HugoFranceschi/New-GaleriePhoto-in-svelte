@@ -4,7 +4,7 @@ import { fileResponse } from '#lib/server/download.ts';
 import { readFile } from '#lib/server/storage.ts';
 import type { RequestHandler } from './$types';
 
-export const GET: RequestHandler = async ({ params, url }) => {
+export const GET: RequestHandler = async ({ params, request, url }) => {
 	const file = getSharedFile(params.token, params.id);
 	if (!file) return json({ message: 'Fichier introuvable.' }, { status: 404 });
 
@@ -13,7 +13,12 @@ export const GET: RequestHandler = async ({ params, url }) => {
 
 	try {
 		const data = await readFile(storageName);
-		return fileResponse(file, data, url.searchParams.get('download') === '1');
+		return fileResponse(
+			file,
+			data,
+			url.searchParams.get('download') === '1',
+			request.headers.get('range')
+		);
 	} catch {
 		return json({ message: 'Fichier physique absent.' }, { status: 410 });
 	}

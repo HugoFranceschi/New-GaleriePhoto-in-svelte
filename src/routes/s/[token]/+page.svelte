@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { ChevronRight, Download, FolderClosed, Share2 } from '@lucide/svelte';
-	import { formatDate, formatSize, fileKind } from '#lib/format.ts';
+	import { formatDate, formatSize, fileKind, isPreviewable } from '#lib/format.ts';
 	import FileIcon from '#lib/components/FileIcon.svelte';
 
 	let { data } = $props();
 
 	const rootName = $derived(data.kind === 'file' ? (data.file?.name ?? '') : (data.root?.name ?? ''));
+	const filePreviewable = $derived(
+		data.kind === 'file' && data.file ? isPreviewable(data.file.mime_type, data.file.name) : false
+	);
 </script>
 
 <div class="mx-auto max-w-4xl px-3 py-6 sm:px-6 sm:py-10">
@@ -27,6 +30,32 @@
 	</div>
 
 	{#if data.kind === 'file' && data.file}
+		{#if filePreviewable}
+			<div class="mb-4 overflow-hidden rounded-2xl border border-slate-200 bg-black dark:border-neutral-800">
+				{#if fileKind(data.file.mime_type, data.file.name) === 'video'}
+					<!-- svelte-ignore a11y_media_has_caption -->
+					<video
+						controls
+						preload="metadata"
+						playsinline
+						src="/s/{data.token}/file/{data.file.id}"
+						class="max-h-[75dvh] w-full"
+					></video>
+				{:else if fileKind(data.file.mime_type, data.file.name) === 'image'}
+					<img
+						src="/s/{data.token}/file/{data.file.id}"
+						alt={data.file.name}
+						class="max-h-[75dvh] w-full object-contain"
+					/>
+				{:else}
+					<iframe
+						src="/s/{data.token}/file/{data.file.id}"
+						title={data.file.name}
+						class="h-[75dvh] w-full bg-white"
+					></iframe>
+				{/if}
+			</div>
+		{/if}
 		<div class="mt-4 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-4 sm:p-5">
 			<div class="flex items-center gap-3">
 				<FileIcon kind={fileKind(data.file.mime_type, data.file.name)} />
@@ -73,7 +102,17 @@
 				<div class="flex items-center gap-3 border-b border-slate-100 dark:border-neutral-800 px-3 py-3 last:border-0 sm:px-5">
 					<FileIcon kind={fileKind(file.mime_type, file.name)} />
 					<div class="min-w-0 flex-1">
-						<p class="truncate text-sm font-medium text-slate-800 dark:text-neutral-100">{file.name}</p>
+						{#if isPreviewable(file.mime_type, file.name)}
+							<a
+								href="/s/{data.token}/file/{file.id}"
+								target="_blank"
+								rel="noopener"
+								class="block truncate text-sm font-medium text-slate-800 hover:underline dark:text-neutral-100"
+								>{file.name}</a
+							>
+						{:else}
+							<p class="truncate text-sm font-medium text-slate-800 dark:text-neutral-100">{file.name}</p>
+						{/if}
 						<p class="text-xs text-slate-400 dark:text-neutral-500">{formatSize(file.size)} · {formatDate(file.created_at)}</p>
 					</div>
 					<a
