@@ -20,6 +20,7 @@
 	import RenameModal from './RenameModal.svelte';
 	import ShareModal from './ShareModal.svelte';
 	import UploadProgress from './UploadProgress.svelte';
+	import Pagination from './Pagination.svelte';
 	import { pushToast } from '#lib/toasts.svelte.ts';
 	import { isPreviewable } from '#lib/format.ts';
 	import type { ExplorerData, FileItem, UploadItem } from '#lib/types.ts';
@@ -37,6 +38,8 @@
 	let renaming = $state(false);
 	let dateFrom = $state('');
 	let dateTo = $state('');
+	const PER_PAGE = 25;
+	let page = $state(1);
 
 	const categoryName = $derived(
 		data.categoryId ? (data.categories.find((category) => category.id === data.categoryId)?.name ?? null) : null
@@ -51,6 +54,7 @@
 		data.folderId;
 		data.categoryId;
 		selected = [];
+		page = 1;
 	});
 
 	function setView(next: 'list' | 'grid') {
@@ -83,25 +87,40 @@
 			: data.files
 	);
 
+	const pageCount = $derived(Math.max(1, Math.ceil(visibleFiles.length / PER_PAGE)));
+	const currentPage = $derived(Math.min(page, pageCount));
+	const pagedFiles = $derived(
+		visibleFiles.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE)
+	);
+
+	function goToPage(next: number) {
+		page = Math.min(Math.max(1, next), pageCount);
+		selected = [];
+		if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+	}
+
 	function setDateFrom(value: string) {
 		dateFrom = value;
 		selected = [];
+		page = 1;
 	}
 
 	function setDateTo(value: string) {
 		dateTo = value;
 		selected = [];
+		page = 1;
 	}
 
 	function clearDates() {
 		dateFrom = '';
 		dateTo = '';
 		selected = [];
+		page = 1;
 	}
 
 	const allKeys = $derived([
 		...data.folders.map((folder) => `folder:${folder.id}`),
-		...visibleFiles.map((file) => `file:${file.id}`)
+		...pagedFiles.map((file) => `file:${file.id}`)
 	]);
 
 	function toggleAll(value: boolean) {
@@ -337,7 +356,7 @@
 	<div class="flex-1 px-3 pb-36 pt-4 sm:px-6 sm:pb-28 sm:pt-5">
 		<FileBrowser
 			folders={data.folders}
-			files={visibleFiles}
+			files={pagedFiles}
 			emptyHint={dateFiltered && data.files.length > 0
 				? 'Aucun fichier ne correspond à ces dates.'
 				: undefined}
@@ -367,6 +386,16 @@
 			}}
 			onUpload={upload}
 		/>
+
+		{#if pageCount > 1}
+			<Pagination
+				page={currentPage}
+				{pageCount}
+				total={visibleFiles.length}
+				perPage={PER_PAGE}
+				onChange={goToPage}
+			/>
+		{/if}
 	</div>
 
 	{#if selected.length > 0}

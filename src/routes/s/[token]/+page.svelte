@@ -2,8 +2,26 @@
 	import { ChevronRight, Download, FolderClosed, Share2 } from '@lucide/svelte';
 	import { formatDate, formatSize, fileKind, isPreviewable } from '#lib/format.ts';
 	import FileIcon from '#lib/components/FileIcon.svelte';
+	import Pagination from '#lib/components/Pagination.svelte';
 
 	let { data } = $props();
+
+	const PER_PAGE = 25;
+	let page = $state(1);
+	const pageCount = $derived(Math.max(1, Math.ceil(data.files.length / PER_PAGE)));
+	const currentPage = $derived(Math.min(page, pageCount));
+	const pagedFiles = $derived(
+		data.files.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE)
+	);
+
+	$effect(() => {
+		data.folder?.id;
+		page = 1;
+	});
+
+	function goToPage(next: number) {
+		page = Math.min(Math.max(1, next), pageCount);
+	}
 
 	const rootName = $derived(data.kind === 'file' ? (data.file?.name ?? '') : (data.root?.name ?? ''));
 	const filePreviewable = $derived(
@@ -98,7 +116,7 @@
 				</a>
 			{/each}
 
-			{#each data.files as file (file.id)}
+			{#each pagedFiles as file (file.id)}
 				<div class="flex items-center gap-3 border-b border-slate-100 dark:border-neutral-800 px-3 py-3 last:border-0 sm:px-5">
 					<FileIcon kind={fileKind(file.mime_type, file.name)} />
 					<div class="min-w-0 flex-1">
@@ -124,5 +142,15 @@
 				</div>
 			{/each}
 		</div>
+
+		{#if pageCount > 1}
+			<Pagination
+				page={currentPage}
+				{pageCount}
+				total={data.files.length}
+				perPage={PER_PAGE}
+				onChange={goToPage}
+			/>
+		{/if}
 	{/if}
 </div>
