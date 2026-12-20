@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS files (
 	mime_type TEXT NOT NULL,
 	folder_id TEXT REFERENCES folders(id) ON DELETE CASCADE,
 	category_id TEXT REFERENCES categories(id) ON DELETE SET NULL,
+	content_hash TEXT,
 	created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -80,6 +81,11 @@ export function createDatabase(file: string): Db {
 	db.pragma('journal_mode = WAL');
 	db.pragma('foreign_keys = ON');
 	db.exec(SCHEMA);
+	const columns = db.prepare('PRAGMA table_info(files)').all() as { name: string }[];
+	if (!columns.some((column) => column.name === 'content_hash')) {
+		db.exec('ALTER TABLE files ADD COLUMN content_hash TEXT');
+	}
+	db.exec('CREATE INDEX IF NOT EXISTS idx_files_hash ON files(owner_id, content_hash)');
 	return db;
 }
 

@@ -173,6 +173,7 @@
 		queue = [...queue, ...items];
 
 		let imported = 0;
+		let skipped = 0;
 		let failed = 0;
 
 		for (let index = 0; index < entries.length; index += 1) {
@@ -189,7 +190,12 @@
 				const body = await res.json().catch(() => ({}));
 				if (!res.ok) throw new Error(body.message ?? 'Échec du téléversement.');
 				item.status = 'done';
-				imported += 1;
+				if (body.duplicates > 0) {
+					item.message = 'Déjà présent';
+					skipped += 1;
+				} else {
+					imported += 1;
+				}
 			} catch (error) {
 				item.status = 'error';
 				item.message = (error as Error).message;
@@ -197,9 +203,14 @@
 			}
 		}
 
-		if (imported > 0) {
+		if (imported > 0 || skipped > 0) {
 			await invalidateAll();
+		}
+		if (imported > 0) {
 			pushToast(`${imported} fichier${imported > 1 ? 's' : ''} importé${imported > 1 ? 's' : ''}.`, 'success');
+		}
+		if (skipped > 0) {
+			pushToast(`${skipped} doublon${skipped > 1 ? 's' : ''} ignoré${skipped > 1 ? 's' : ''} : déjà présent${skipped > 1 ? 's' : ''}.`, 'success');
 		}
 		if (failed > 0) {
 			pushToast(`${failed} fichier${failed > 1 ? 's' : ''} en erreur.`, 'error');

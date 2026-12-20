@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { listContents, storeUpload } from '#lib/server/services.ts';
+import { listContents, storeUpload, storeUploadResult } from '#lib/server/services.ts';
 import { POST as uploadRoute } from '../src/routes/api/upload/+server';
 import { getUploadDir } from '#lib/server/storage.ts';
 import { readFileSync } from 'node:fs';
@@ -136,5 +136,48 @@ describe('import de fichiers', () => {
 		const root = listContents(user.id, null, null);
 		expect(root.folders.map((folder) => folder.name).sort()).toEqual(['Photos', 'Rapports']);
 		expect(listUploads(server.uploads)).toHaveLength(3);
+	});
+
+	it('ignore un fichier dont le contenu existe déjà pour ce compte', async () => {
+		const user = makeUser();
+		const payload = {
+			parentFolderId: null,
+			categoryId: null,
+			relativePath: 'chat.png',
+			name: 'chat.png',
+			mimeType: 'image/png',
+			data: textData('image identique')
+		};
+
+		const first = await storeUpload(user.id, payload);
+		const second = await storeUploadResult(user.id, { ...payload, relativePath: 'autre/chat.png' });
+
+		expect(second.duplicate).toBe(true);
+		expect(second.file.id).toBe(first.id);
+		expect(listUploads(server.uploads)).toHaveLength(1);
+
+		const root = listContents(user.id, null, null);
+		expect(root.folders).toHaveLength(0);
+		expect(root.files).toHaveLength(1);
+	});
+
+	it('accepte le même contenu pour deux comptes différents', async () => {
+		const alice = makeUser();
+		const bob = makeUser();
+		const payload = {
+			parentFolderId: null,
+			categoryId: null,
+			relativePath: 'photo.jpg',
+			name: 'photo.jpg',
+			mimeType: 'image/jpeg',
+			data: textData('meme photo')
+		};
+
+		const a = await storeUploadResult(alice.id, payload);
+		const b = await storeUploadResult(bob.id, payload);
+
+		expect(a.duplicate).toBe(false);
+		expect(b.duplicate).toBe(false);
+		expect(b.file.id).not.toBe(a.file.id);
 	});
 });

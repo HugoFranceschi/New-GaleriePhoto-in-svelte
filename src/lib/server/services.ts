@@ -1,8 +1,8 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { getDb } from './db';
 import { resolveMimeType } from '../format';
-import { deletePhysicalFiles, saveFile } from './storage';
+import { deletePhysicalFiles, readFile, saveFile } from './storage';
 import type { BreadcrumbItem, BulkTargets, Category, FileItem, FileRecord, Folder, ShareLink } from '../types';
 
 export class AppError extends Error {
@@ -256,10 +256,46 @@ export interface UploadInput {
 	data: Uint8Array;
 }
 
-export async function storeUpload(ownerId: string, input: UploadInput): Promise<FileItem> {
+let hashesBackfilled = false;
+
+/** Fills content_hash for files imported before duplicate detection existed. */
+async function ensureContentHashes(): Promise<void> {
+	if (hashesBackfilled) return;
+	hashesBackfilled = true;
+	const db = getDb();
+	const rows = db.prepare('SELECT id, storage_name FROM files WHERE content_hash IS NULL').all() as {
+		id: string;
+		storage_name: string;
+	}[];
+	for (const row of rows) {
+		try {
+			const hash = createHash('sha256').update(await readFile(row.storage_name)).digest('hex');
+			db.prepare('UPDATE files SET content_hash = ? WHERE id = ?').run(hash, row.id);
+		} catch {
+			// Physical file missing: keep the hash empty.
+		}
+	}
+}
+
+export interface UploadResult {
+	file: FileItem;
+	/** True when the same content already exists in the owner's files. */
+	duplicate: boolean;
+}
+
+export async function storeUploadResult(ownerId: string, input: UploadInput): Promise<UploadResult> {
 	const db = getDb();
 	if (input.parentFolderId) assertFolder(ownerId, input.parentFolderId);
 	if (input.categoryId) assertCategory(ownerId, input.categoryId);
+	await ensureContentHashes();
+
+	const contentHash = createHash('sha256').update(input.data).digest('hex');
+	const existing = db
+		.prepare('SELECT id FROM files WHERE owner_id = ? AND content_hash = ?')
+		.get(ownerId, contentHash) as { id: string } | undefined;
+	if (existing) {
+		return { file: getFile(ownerId, existing.id) as FileItem, duplicate: true };
+	}
 
 	const segments = input.relativePath.split(/[\\/]+/).filter(Boolean);
 	const fromPath = segments.pop();
@@ -274,8 +310,8 @@ export async function storeUpload(ownerId: string, input: UploadInput): Promise<
 	await saveFile(storageName, input.data);
 	try {
 		db.prepare(
-			`INSERT INTO files (id, owner_id, name, storage_name, size, mime_type, folder_id, category_id)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+			`INSERT INTO files (id, owner_id, name, storage_name, size, mime_type, folder_id, category_id, content_hash)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
 		).run(
 			id,
 			ownerId,
@@ -284,13 +320,18 @@ export async function storeUpload(ownerId: string, input: UploadInput): Promise<
 			input.data.byteLength,
 			resolveMimeType(name, input.mimeType),
 			folderId,
-			input.categoryId
+			input.categoryId,
+			contentHash
 		);
 	} catch (error) {
 		await deletePhysicalFiles([storageName]);
 		throw error;
 	}
-	return getFile(ownerId, id) as FileItem;
+	return { file: getFile(ownerId, id) as FileItem, duplicate: false };
+}
+
+export async function storeUpload(ownerId: string, input: UploadInput): Promise<FileItem> {
+	return (await storeUploadResult(ownerId, input)).file;
 }
 
 /* ------------------------------------------------------------------ deletion */

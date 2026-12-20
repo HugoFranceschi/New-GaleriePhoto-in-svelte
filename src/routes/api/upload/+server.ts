@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { errorResponse, requireUser } from '#lib/server/http.ts';
-import { storeUpload } from '#lib/server/services.ts';
+import { storeUploadResult } from '#lib/server/services.ts';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ locals, request }) => {
@@ -16,11 +16,13 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 			return json({ message: 'Aucun fichier reçu.' }, { status: 400 });
 		}
 
-		const imported: string[] = [];
+		const ids: string[] = [];
+		let imported = 0;
+		let duplicates = 0;
 		for (const [index, file] of files.entries()) {
 			const relativePath = paths[index] ?? file.name;
 			const data = new Uint8Array(await file.arrayBuffer());
-			const stored = await storeUpload(user.id, {
+			const stored = await storeUploadResult(user.id, {
 				parentFolderId,
 				categoryId,
 				relativePath,
@@ -28,10 +30,12 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 				mimeType: file.type,
 				data
 			});
-			imported.push(stored.id);
+			ids.push(stored.file.id);
+			if (stored.duplicate) duplicates += 1;
+			else imported += 1;
 		}
 
-		return json({ imported: imported.length, ids: imported }, { status: 201 });
+		return json({ imported, duplicates, ids }, { status: 201 });
 	} catch (error) {
 		return errorResponse(error);
 	}

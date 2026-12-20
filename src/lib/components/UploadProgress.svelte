@@ -31,6 +31,8 @@
 					<span class="truncate text-slate-600 dark:text-neutral-300" title={item.label}>{item.label}</span>
 					{#if item.status === 'error' && item.message}
 						<span class="shrink-0 text-red-500" title={item.message}>erreur</span>
+					{:else if item.status === 'done' && item.message}
+						<span class="shrink-0 text-slate-400" title={item.message}>doublon</span>
 					{/if}
 				</li>
 			{/each}
